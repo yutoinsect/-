@@ -50,9 +50,9 @@
       <aside class="control-panel no-print">
         <div class="panel-section">
           <h2>1. 座標から自動取得</h2>
-          <p class="help-text"><code>(36.5065, 139.7833)</code> のように貼り付けてください（左：緯度 / 右：経度）。</p>
+          <p class="help-text"><code>(00.0000, 000.0000)</code> のように貼り付けてください（左：緯度 / 右：経度）。</p>
           <div class="input-group">
-            <input type="text" id="coord-input" placeholder="例: (36.5065, 139.7833)">
+            <input type="text" id="coord-input" placeholder="例: (00.0000, 000.0000)">
             <button type="button" id="fetch-geo-btn" class="btn-accent" onclick="fetchLocationFromCoords()">自動入力</button>
           </div>
           <div id="geo-status" class="status-msg"></div>
@@ -131,13 +131,13 @@
             </div>
             <div>
               <label for="latlon-display">緯度経度表記</label>
-              <input type="text" id="latlon-display" placeholder="36.5065°N 139.7833°E">
+              <input type="text" id="latlon-display" placeholder="00.0000°N 000.0000°E">
             </div>
           </div>
 
           <div>
             <label for="jp-loc-input">和名地名（最下行）</label>
-            <input type="text" id="jp-loc-input" placeholder="例: 鹿沼市池ノ森 〇〇川左岸">
+            <input type="text" id="jp-loc-input" placeholder="例: 伊丹市昆陽池 昆陽池近く">
           </div>
 
           <div id="individual-collector-box" class="row-2 hidden" style="margin-top:8px;">
