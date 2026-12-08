@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>昆虫標本ラベル作成ツール (Insect Specimen Label Maker)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 初期選択画面（ハガキ / A4） -->
+  <div id="setup-screen" class="screen">
+    <div class="setup-card">
+      <h1>🦋 昆虫標本ラベル作成ツール</h1>
+      <p class="subtitle">1枚あたり <strong>縦 7mm × 横 15mm</strong> の標本ラベルを作成・印刷できます。</p>
+      
+      <div class="paper-options">
+        <button type="button" class="paper-btn" onclick="selectPaper('postcard')">
+          <div class="paper-icon">✉️</div>
+          <div class="paper-title">ハガキサイズ</div>
+          <div class="paper-spec">100mm × 148mm</div>
+          <div class="paper-max" id="postcard-max-info">最大収容枚数: 計算中...</div>
+        </button>
+
+        <button type="button" class="paper-btn" onclick="selectPaper('a4')">
+          <div class="paper-icon">📄</div>
+          <div class="paper-title">A4サイズ</div>
+          <div class="paper-spec">210mm × 297mm</div>
+          <div class="paper-max" id="a4-max-info">最大収容枚数: 計算中...</div>
+        </button>
+      </div>
+      <p class="note">※印刷時の余白（上下左右 各5mm）と切り取り線間隔を考慮した最大枚数です。</p>
+    </div>
+  </div>
+
+  <!-- メイン編集画面 -->
+  <div id="editor-screen" class="screen hidden">
+    <header class="app-header no-print">
+      <div class="header-left">
+        <button type="button" class="btn-secondary" onclick="backToSetup()">← 用紙変更</button>
+        <span id="current-paper-badge" class="badge">ハガキサイズ</span>
+        <span id="count-display" class="count-badge">0 / 0 枚</span>
+      </div>
+      <div class="header-right">
+        <button type="button" class="btn-primary" onclick="window.print()">🖨️ 印刷 / PDF</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- 左パネル：入力フォーム -->
+      <aside class="control-panel no-print">
+        <div class="panel-section">
+          <h2>1. 座標から自動取得</h2>
+          <p class="help-text"><code>(36.5065, 139.7833)</code> のように貼り付けてください（左：緯度 / 右：経度）。</p>
+          <div class="input-group">
+            <input type="text" id="coord-input" placeholder="例: (36.5065, 139.7833)">
+            <button type="button" id="fetch-geo-btn" class="btn-accent" onclick="fetchLocationFromCoords()">自動入力</button>
+          </div>
+          <div id="geo-status" class="status-msg"></div>
+        </div>
+
+        <div class="panel-section">
+          <h2>2. 採集者名（共通設定）</h2>
+          <div class="row-2">
+            <div>
+              <label for="collector-first">名前 (ローマ字)</label>
+              <input type="text" id="collector-first" placeholder="例: Taro" oninput="onCommonCollectorChange()">
+            </div>
+            <div>
+              <label for="collector-last">苗字 (ローマ字)</label>
+              <input type="text" id="collector-last" placeholder="例: YAMADA" oninput="onCommonCollectorChange()">
+            </div>
+          </div>
+          <label class="checkbox-label">
+            <input type="checkbox" id="use-common-collector" checked onchange="toggleCommonCollector()">
+            <span>このページ内の全ラベルに同じ採集者名を使用する</span>
+          </label>
+        </div>
+
+        <div class="panel-section">
+          <h2>3. ラベル詳細入力</h2>
+          
+          <div class="row-2">
+            <div>
+              <label for="country-input">国名 (大文字推奨)</label>
+              <input type="text" id="country-input" value="JAPAN" placeholder="JAPAN">
+            </div>
+            <div>
+              <label for="pref-input">都道府県 (ローマ字)</label>
+              <input type="text" id="pref-input" placeholder="例: Tochigi-ken">
+            </div>
+          </div>
+
+          <div>
+            <div class="label-with-btn">
+              <label for="city-input">市区町村・地名 (ローマ字)</label>
+              <button type="button" id="romaji-convert-btn" class="btn-mini-accent" onclick="convertCityFieldToRomaji()">漢字・カナをローマ字変換</button>
+            </div>
+            <input type="text" id="city-input" placeholder="例: Kanuma-shi, Ikenomori">
+          </div>
+
+          <div>
+            <div class="label-with-btn">
+              <label for="detail-loc-input">詳細場所 (3行目・ローマ字)</label>
+              <span class="sub-hint">ワンクリック挿入 ↓</span>
+            </div>
+            <input type="text" id="detail-loc-input" placeholder="例: Left bank of Ara-kawa Riv.">
+            <div class="preset-chips">
+              <button type="button" class="chip-btn" onclick="applyDetailPreset('Left bank of ___-gawa Riv.')">左岸 (Left bank)</button>
+              <button type="button" class="chip-btn" onclick="applyDetailPreset('Right bank of ___-gawa Riv.')">右岸 (Right bank)</button>
+              <button type="button" class="chip-btn" onclick="applyDetailPreset('Mt. ___ (alt. ___m)')">山・標高 (Mt.)</button>
+              <button type="button" class="chip-btn" onclick="applyDetailPreset('___ Forest Road')">林道 (Forest Rd.)</button>
+              <button type="button" class="chip-btn" onclick="applyDetailPreset('env. of ___ Pond')">池周辺 (Pond)</button>
+              <button type="button" class="chip-btn" onclick="applyDetailPreset('___ Park')">公園 (Park)</button>
+            </div>
+          </div>
+
+          <div class="row-3">
+            <div>
+              <label for="date-input">採集日</label>
+              <input type="date" id="date-input">
+            </div>
+            <div>
+              <label for="method-input">採集法 / 備考</label>
+              <input type="text" id="method-input" placeholder="例: (BT.)">
+              <div class="preset-chips method-chips">
+                <button type="button" class="chip-btn-sm" onclick="setMethodPreset('(LT.)')">LT(灯火)</button>
+                <button type="button" class="chip-btn-sm" onclick="setMethodPreset('(BT.)')">BT(叩き)</button>
+                <button type="button" class="chip-btn-sm" onclick="setMethodPreset('(SW.)')">SW(掬い)</button>
+                <button type="button" class="chip-btn-sm" onclick="setMethodPreset('(FIT)')">FIT</button>
+              </div>
+            </div>
+            <div>
+              <label for="latlon-display">緯度経度表記</label>
+              <input type="text" id="latlon-display" placeholder="36.5065°N 139.7833°E">
+            </div>
+          </div>
+
+          <div>
+            <label for="jp-loc-input">和名地名（最下行）</label>
+            <input type="text" id="jp-loc-input" placeholder="例: 鹿沼市池ノ森 〇〇川左岸">
+          </div>
+
+          <div id="individual-collector-box" class="row-2 hidden" style="margin-top:8px;">
+            <div>
+              <label for="ind-first">個別: 名前</label>
+              <input type="text" id="ind-first" placeholder="Namae">
+            </div>
+            <div>
+              <label for="ind-last">個別: 苗字</label>
+              <input type="text" id="ind-last" placeholder="MYŌJI">
+            </div>
+          </div>
+
+          <div class="add-controls">
+            <div class="qty-box">
+              <label for="add-qty">追加枚数:</label>
+              <input type="number" id="add-qty" value="1" min="1" max="500">
+            </div>
+            <button type="button" id="add-label-btn" class="btn-primary full-width" onclick="addLabels()">＋ ラベルを追加</button>
+          </div>
+          <div id="limit-warning" class="warning-msg hidden">⚠️ 用紙の上限枚数に達しているため、これ以上追加できません。</div>
+        </div>
+
+        <div class="panel-section">
+          <div class="list-header">
+            <h2>4. 追加済みラベル一覧</h2>
+            <button type="button" class="btn-danger-sm" onclick="clearAllLabels()">すべて削除</button>
+          </div>
+          <p class="help-text">各ラベルの「共通名」チェックで、ページ共通の採集者名を適用するか個別に切り替えることができます。</p>
+          <div id="label-list-container" class="label-list"></div>
+        </div>
+      </aside>
+
+      <!-- 右パネル：実寸印刷プレビュー -->
+      <main class="preview-area">
+        <div class="preview-toolbar no-print">
+          <span>実寸プレビュー（1ラベル = <strong>15mm × 7mm</strong>）</span>
+          <span class="print-tip">※印刷時は「倍率: 100%（実際のサイズ）」「余白: なし」を選択してください。</span>
+        </div>
+        <div class="sheet-wrapper">
+          <div id="print-sheet" class="print-sheet postcard">
+            <!-- ここに7mm×15mmのラベルが配置される -->
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
