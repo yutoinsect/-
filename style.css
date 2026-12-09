@@ -576,14 +576,14 @@ input:focus {
   background: #ffffff;
   color: #000000;
   font-family: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-  line-height: 1.02;
+  line-height: 1.15;
   letter-spacing: -0.02em;
 }
 
 .specimen-label .lbl-line {
   white-space: nowrap;
-  overflow: hidden;
-  font-size: 3.1pt;
+  overflow: visible;
+  font-size: 2.9pt;
   font-weight: 600;
   transform-origin: left center;
 }
